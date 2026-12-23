@@ -81,8 +81,11 @@
       <div class="form-fields">
         <label>{{localize "SCENEBUTTONS.Field.width"}}</label><input type="number" name="width" value="{{button.width}}" min="10" step="any">
         <label>{{localize "SCENEBUTTONS.Field.height"}}</label><input type="number" name="height" value="{{button.height}}" min="10" step="any">
-        <label>{{localize "SCENEBUTTONS.Field.rotation"}}</label><input type="number" name="rotation" value="{{button.rotation}}" step="any">
       </div>
+    </div>
+    <div class="form-group slim">
+      <label>{{localize "SCENEBUTTONS.Field.rotation"}} <span class="units">(°)</span></label>
+      <div class="form-fields"><input type="number" name="rotation" value="{{button.rotation}}" step="any"></div>
     </div>
   </fieldset>
 

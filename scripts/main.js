@@ -1,5 +1,6 @@
 import { ID, LAYER, QUERY, canEdit, createButton, getButtons } from "./data.js";
 import { forgetMacros, loadMacro, onQuery, press } from "./run.js";
+import { getDefaults, registerSettings } from "./settings.js";
 import { live } from "./view.js";
 import { SceneButtonsLayer, snap } from "./layer.js";
 
@@ -10,11 +11,12 @@ const redraw = foundry.utils.debounce(() => {
 }, 50);
 
 Hooks.once("init", () => {
+  registerSettings();
   CONFIG.Canvas.layers[LAYER] = { layerClass: SceneButtonsLayer, group: "interface" };
   CONFIG.queries[QUERY] = onQuery;
   game.modules.get(ID).api = {
     list: (scene = canvas.scene) => getButtons(scene),
-    create: (data, scene = canvas.scene) => createButton(scene, data),
+    create: (data, scene = canvas.scene) => createButton(scene, { ...getDefaults(scene), ...data }),
     press: (id, scene = canvas.scene) => press(scene, id)
   };
 });
@@ -37,11 +39,7 @@ async function placeMacro(scene, { uuid, x, y }, free) {
   const macro = await loadMacro(uuid);
   if (!macro) return ui.notifications.warn("SCENEBUTTONS.Warn.MissingMacro", { localize: true });
   const point = free ? { x, y } : snap({ x, y }, CONST.GRID_SNAPPING_MODES.CENTER);
-  const size = canvas.grid.size;
-  await createButton(scene, {
-    macro: uuid, x: point.x, y: point.y, width: size, height: size,
-    levels: scene.levels?.size > 1 && canvas.level ? [canvas.level.id] : []
-  });
+  await createButton(scene, { ...getDefaults(scene), macro: uuid, x: point.x, y: point.y });
   ui.notifications.info(game.i18n.format("SCENEBUTTONS.Placed", { name: macro.name }));
 }
 

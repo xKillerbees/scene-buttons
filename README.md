@@ -37,6 +37,10 @@ Foundry normally clears a hotbar slot when you drag it onto the map.
 **Settings:** macro, who can press it, who it runs for, scene levels, only when in view, hidden, image, label,
 frame, opacity, size and angle.
 
+**Defaults for new buttons:** **Game Settings → Configure Settings → Scene Buttons** (GM only). These cover
+who can press a button, who it runs for, levels, in-view only, label, frame, opacity and size. Changing them
+doesn't affect buttons already placed.
+
 ## Who it runs for
 
 - **The person who pressed it:** they need permission to run the macro. Players without it don't see the button.

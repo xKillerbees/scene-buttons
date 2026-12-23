@@ -67,6 +67,12 @@ globalThis.game = {
   i18n: { localize: k => k, format: k => k }, scenes: { get: id => (id === "s" ? scene : undefined) }
 };
 
+const settings = {};
+game.settings = {
+  register: (_id, key, config) => { settings[key] = { ...config, value: config.default }; },
+  get: (_id, key) => settings[key].value
+};
+
 const runs = [];
 const mkMacro = (uuid, allowed) => ({
   uuid, name: uuid, img: "x.svg", documentName: "Macro",
@@ -78,7 +84,7 @@ const macros = { open: mkMacro("open", ["alice", "bob"]), secret: mkMacro("secre
 globalThis.fromUuid = async u => macros[u] ?? null;
 
 const scene = {
-  id: "s", flags: {}, levels: new Map([["L1", { id: "L1" }], ["L2", { id: "L2" }]]),
+  id: "s", flags: {}, grid: { size: 100 }, levels: new Map([["L1", { id: "L1" }], ["L2", { id: "L2" }]]),
   getFlag(id, k) { return get(this.flags[id], k); },
   canUserModify: u => u.isGM,
   async update(changes) {
@@ -123,6 +129,28 @@ test("dropping a macro makes a grid-sized button on the viewed level", async () 
   const [b] = api.list();
   assert.deepEqual([b.x, b.y, b.width, b.height, b.levels], [150, 250, 100, 100, ["L1"]]);
   assert.equal(live().length, 1);
+});
+
+test("new buttons use the default settings, and existing buttons keep theirs", async () => {
+  await reset();
+  const drop = async x => { fire("dropCanvasData", canvas, { type: "Macro", uuid: "open", x, y: 50 }, {}); await settle(); };
+  await drop(50);
+  const before = JSON.stringify(api.list()[0]);
+  const changed = { audience: "gm", runAs: "everyone", level: "all", needsSight: true, showLabel: false, frame: false, opacity: 0.5, size: 2 };
+  assert.deepEqual(Object.keys(changed).sort(), Object.keys(settings).sort());
+  for (const [k, v] of Object.entries(changed)) settings[k].value = v;
+  await drop(450);
+  for (const s of Object.values(settings)) s.value = s.default;
+  const { level, size, ...same } = changed;
+  const b = api.list()[1];
+  for (const [k, v] of Object.entries(same)) assert.equal(b[k], v, k);
+  assert.deepEqual([b.width, b.height, b.levels], [200, 200, []]);
+  assert.equal(JSON.stringify(api.list()[0]), before);
+  const lang = JSON.parse(fs.readFileSync(new URL("../lang/en.json", import.meta.url), "utf8"));
+  for (const s of Object.values(settings)) {
+    assert.deepEqual([s.scope, s.config], ["world", true]);
+    for (const key of [s.name, s.hint, ...Object.values(s.choices ?? {})]) assert.equal(typeof get(lang, key), "string", key);
+  }
 });
 
 test("other drops, players and hotbar drags are left alone", async () => {
@@ -249,7 +277,7 @@ test("every text key exists, and the settings template renders", () => {
   const lang = JSON.parse(read("lang/en.json"));
   const src = ["layer", "main", "config", "view"].map(f => read(`scripts/${f}.js`)).join() + read("templates/config.hbs");
   for (const [key] of src.matchAll(/SCENEBUTTONS\.[\w.]+\w/g)) {
-    if (!/(Warn|Audience|RunAs)$/.test(key)) assert.equal(typeof get(lang, key), "string", key);
+    if (!/(Warn|Audience|RunAs|Setting)$/.test(key)) assert.equal(typeof get(lang, key), "string", key);
   }
   for (const [, key] of read("scripts/run.js").matchAll(/warn\("(\w+)"/g)) assert.ok(lang.SCENEBUTTONS.Warn[key], key);
   Handlebars.registerHelper("localize", k => { assert.equal(typeof get(lang, k), "string", k); return get(lang, k); });

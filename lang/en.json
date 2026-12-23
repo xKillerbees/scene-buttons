@@ -9,11 +9,28 @@
     "Save": "Save",
     "Delete": "Delete Button",
     "DeleteConfirm": "Delete this scene button? The macro itself is kept.",
-    "Section": { "Macro": "Macro", "Access": "Who and where", "Look": "Appearance" },
+    "Section": {
+      "Macro": "Macro",
+      "Access": "Who and where",
+      "Look": "Appearance"
+    },
     "Field": {
-      "macro": "Macro", "runAs": "Runs for", "audience": "Who can press it", "users": "Players", "levels": "Scene levels",
-      "needsSight": "Only when in view", "hidden": "Hidden", "img": "Image", "label": "Label", "showLabel": "Show label on hover",
-      "frame": "Dark frame", "opacity": "Opacity", "size": "Size", "width": "W", "height": "H", "rotation": "Angle"
+      "macro": "Macro",
+      "runAs": "Runs for",
+      "audience": "Who can press it",
+      "users": "Players",
+      "levels": "Scene levels",
+      "needsSight": "Only when in view",
+      "hidden": "Hidden",
+      "img": "Image",
+      "label": "Label",
+      "showLabel": "Show label on hover",
+      "frame": "Dark frame",
+      "opacity": "Opacity",
+      "size": "Size",
+      "width": "W",
+      "height": "H",
+      "rotation": "Angle"
     },
     "Hint": {
       "runAs": "With \"The person who pressed it\", players only see the button if they have permission to run the macro. \"The GM\" lets players trigger it without that permission, with the GM's powers.",
@@ -23,14 +40,60 @@
       "img": "Leave empty to use the macro's own icon.",
       "opacity": "At 0 the button is invisible until someone hovers over it."
     },
-    "Audience": { "all": "Everyone", "users": "Chosen players", "gm": "GM only" },
-    "RunAs": { "clicker": "The person who pressed it", "gm": "The GM", "everyone": "Everyone connected" },
+    "Audience": {
+      "all": "Everyone",
+      "users": "Chosen players",
+      "gm": "GM only"
+    },
+    "RunAs": {
+      "clicker": "The person who pressed it",
+      "gm": "The GM",
+      "everyone": "Everyone connected"
+    },
     "Warn": {
       "MissingMacro": "That button's macro no longer exists.",
       "NotAllowed": "You can't use that button.",
       "NoGM": "A GM needs to be connected to use that button.",
       "GMRefused": "The GM's client couldn't run that macro. It may still need approving.",
       "NoReply": "The GM's client didn't answer."
+    },
+    "Level": {
+      "viewed": "Only the level being viewed",
+      "all": "Every level"
+    },
+    "Setting": {
+      "audience": {
+        "name": "New buttons: who can press them",
+        "hint": "Players don't see buttons set to GM only."
+      },
+      "runAs": {
+        "name": "New buttons: who they run for",
+        "hint": "\"The GM\" lets players trigger a macro without permission to run it, with the GM's powers."
+      },
+      "level": {
+        "name": "New buttons: scene levels",
+        "hint": "Only matters on scenes with more than one level."
+      },
+      "needsSight": {
+        "name": "New buttons: only when in view",
+        "hint": "Show the button only when a token can see it."
+      },
+      "showLabel": {
+        "name": "New buttons: show label on hover",
+        "hint": "The label is the macro's name unless you set another."
+      },
+      "frame": {
+        "name": "New buttons: dark frame",
+        "hint": "Draw a dark background behind the image."
+      },
+      "opacity": {
+        "name": "New buttons: opacity",
+        "hint": "At 0 the button is invisible until someone hovers over it."
+      },
+      "size": {
+        "name": "New buttons: size",
+        "hint": "In grid squares."
+      }
     }
   }
 }

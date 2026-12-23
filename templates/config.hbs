@@ -1,0 +1,93 @@
+<div>
+  <fieldset>
+    <legend>{{localize "SCENEBUTTONS.Section.Macro"}}</legend>
+    <div class="form-group">
+      <label>{{localize "SCENEBUTTONS.Field.macro"}}</label>
+      <div class="form-fields">
+        <document-tags name="macro" type="Macro" single value="{{button.macro}}"></document-tags>
+        <button type="button" class="icon fa-solid fa-pen-to-square" data-action="openMacro" data-tooltip="SCENEBUTTONS.OpenMacro" aria-label="{{localize 'SCENEBUTTONS.OpenMacro'}}"></button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>{{localize "SCENEBUTTONS.Field.runAs"}}</label>
+      <div class="form-fields">
+        <select name="runAs">{{#each runAs}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{localize label}}</option>{{/each}}</select>
+      </div>
+      <p class="hint">{{localize "SCENEBUTTONS.Hint.runAs"}}</p>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{localize "SCENEBUTTONS.Section.Access"}}</legend>
+    <div class="form-group">
+      <label>{{localize "SCENEBUTTONS.Field.audience"}}</label>
+      <div class="form-fields">
+        <select name="audience">{{#each audiences}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{localize label}}</option>{{/each}}</select>
+      </div>
+    </div>
+    <div class="form-group" data-users>
+      <label>{{localize "SCENEBUTTONS.Field.users"}}</label>
+      <div class="form-fields">
+        <multi-select name="users">{{#each users}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</multi-select>
+      </div>
+    </div>
+    {{#if levels}}
+    <div class="form-group">
+      <label>{{localize "SCENEBUTTONS.Field.levels"}}</label>
+      <div class="form-fields">
+        <multi-select name="levels">{{#each levels}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</multi-select>
+      </div>
+      <p class="hint">{{localize "SCENEBUTTONS.Hint.levels"}}</p>
+    </div>
+    {{/if}}
+    <div class="form-group">
+      <label>{{localize "SCENEBUTTONS.Field.needsSight"}}</label>
+      <div class="form-fields"><input type="checkbox" name="needsSight" {{#if button.needsSight}}checked{{/if}}></div>
+      <p class="hint">{{localize "SCENEBUTTONS.Hint.needsSight"}}</p>
+    </div>
+    <div class="form-group">
+      <label>{{localize "SCENEBUTTONS.Field.hidden"}}</label>
+      <div class="form-fields"><input type="checkbox" name="hidden" {{#if button.hidden}}checked{{/if}}></div>
+      <p class="hint">{{localize "SCENEBUTTONS.Hint.hidden"}}</p>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{localize "SCENEBUTTONS.Section.Look"}}</legend>
+    <div class="form-group">
+      <label>{{localize "SCENEBUTTONS.Field.img"}}</label>
+      <div class="form-fields"><file-picker name="img" type="image" value="{{button.img}}"></file-picker></div>
+      <p class="hint">{{localize "SCENEBUTTONS.Hint.img"}}</p>
+    </div>
+    <div class="form-group">
+      <label>{{localize "SCENEBUTTONS.Field.label"}}</label>
+      <div class="form-fields"><input type="text" name="label" value="{{button.label}}" placeholder="{{macro.name}}"></div>
+    </div>
+    <div class="form-group">
+      <label>{{localize "SCENEBUTTONS.Field.showLabel"}}</label>
+      <div class="form-fields"><input type="checkbox" name="showLabel" {{#if button.showLabel}}checked{{/if}}></div>
+    </div>
+    <div class="form-group">
+      <label>{{localize "SCENEBUTTONS.Field.frame"}}</label>
+      <div class="form-fields"><input type="checkbox" name="frame" {{#if button.frame}}checked{{/if}}></div>
+    </div>
+    <div class="form-group">
+      <label>{{localize "SCENEBUTTONS.Field.opacity"}}</label>
+      <div class="form-fields"><range-picker name="opacity" value="{{button.opacity}}" min="0" max="1" step="0.05"></range-picker></div>
+      <p class="hint">{{localize "SCENEBUTTONS.Hint.opacity"}}</p>
+    </div>
+    <div class="form-group slim">
+      <label>{{localize "SCENEBUTTONS.Field.size"}}</label>
+      <div class="form-fields">
+        <label>{{localize "SCENEBUTTONS.Field.width"}}</label><input type="number" name="width" value="{{button.width}}" min="10" step="any">
+        <label>{{localize "SCENEBUTTONS.Field.height"}}</label><input type="number" name="height" value="{{button.height}}" min="10" step="any">
+        <label>{{localize "SCENEBUTTONS.Field.rotation"}}</label><input type="number" name="rotation" value="{{button.rotation}}" step="any">
+      </div>
+    </div>
+  </fieldset>
+
+  <footer class="form-footer">
+    <button type="button" data-action="deleteButton"><i class="fa-solid fa-trash"></i> {{localize "SCENEBUTTONS.Delete"}}</button>
+    <button type="submit"><i class="fa-solid fa-floppy-disk"></i> {{localize "SCENEBUTTONS.Save"}}</button>
+  </footer>
+</div>

@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/module.test.mjs", "package": "bash tools/package.sh" },
+  "devDependencies": { "@pixi/display": "7.4.2", "@pixi/events": "7.4.2", "@pixi/core": "7.4.2", "handlebars": "^4.7.8" }
+}

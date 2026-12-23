@@ -1,0 +1,3 @@
+.scene-buttons [data-users][hidden] { display: none; }
+.scene-buttons document-tags { flex: 1; }
+.scene-buttons .window-content { overflow-y: auto; }

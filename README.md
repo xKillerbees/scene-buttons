@@ -2,8 +2,7 @@
 
 A Foundry VTT v14 module that turns macros into clickable buttons on the map. Works with any game system.
 
-This is an independent module, written from scratch. The idea comes from Zhell's *Canvas Macros*
-(MetaMorphic Digital Studio); none of its code or assets are used.
+![Two buttons on a map, one hovered so its label shows](screenshots/play.png)
 
 ## Installing
 
@@ -25,6 +24,9 @@ Foundry normally clears a hotbar slot when you drag it onto the map.
 
 **Arrange buttons:** pick **Scene Buttons** in the scene controls (GM only).
 
+<img src="screenshots/tool.png" alt="The Scene Buttons tool in the scene controls" height="300">
+<img src="screenshots/arrange.png" alt="Arranging buttons: the selected one has an orange outline and a resize dot" height="300">
+
 | Action | Result |
 |---|---|
 | Drag | Move (Shift ignores the grid) |
@@ -37,9 +39,13 @@ Foundry normally clears a hotbar slot when you drag it onto the map.
 **Settings:** macro, who can press it, who it runs for, scene levels, only when in view, hidden, image, label,
 frame, opacity, size and angle.
 
+<img src="screenshots/button-settings.png" alt="Settings for one button" width="400">
+
 **Defaults for new buttons:** **Game Settings → Configure Settings → Scene Buttons** (GM only). These cover
 who can press a button, who it runs for, levels, in-view only, label, frame, opacity and size. Changing them
 doesn't affect buttons already placed.
+
+<img src="screenshots/defaults.png" alt="Default settings for new buttons" width="450">
 
 ## Who it runs for
 

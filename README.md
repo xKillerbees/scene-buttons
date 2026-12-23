@@ -1,6 +1,6 @@
 # Scene Buttons
 
-A Foundry VTT v14 module that turns macros into clickable buttons on the map. Works with any game system.
+A Foundry VTT v14 module that turns macros and music into clickable buttons on the map. Works with any game system.
 
 ![Two buttons on a map, one hovered so its label shows](screenshots/play.png)
 
@@ -20,6 +20,17 @@ Then enable **Scene Buttons** in your world.
 the grid. Dragging from the hotbar works too, but only while the Scene Buttons tool is active, because
 Foundry normally clears a hotbar slot when you drag it onto the map.
 
+**Add music:** drag a sound from the Playlists sidebar onto the map and choose:
+
+- **Play button:** click to play it for everyone, click again to stop. The button has a green outline while it plays.
+- **Ambient sound:** Foundry's usual area sound, which tokens hear when they are close enough.
+
+Dragging a whole playlist always makes a play button that starts and stops the playlist
+(not for Soundboard Only playlists, which Foundry only plays one sound at a time). Players can press music
+buttons without permission for the playlist, as long as a GM is connected; use **Who can press it** to limit that.
+If a playlist plays in order or shuffled, Foundry moves on to its next track when one ends, just as it does from the
+sidebar. For a button that plays a single track, use a playlist set to Soundboard Only or Simultaneous.
+
 **Press a button:** click it with the token controls active.
 
 **Arrange buttons:** pick **Scene Buttons** in the scene controls (GM only).
@@ -34,10 +45,10 @@ Foundry normally clears a hotbar slot when you drag it onto the map.
 | Double-click | Open settings |
 | Right-click | Hide or show |
 | Ctrl+C, Ctrl+V | Copy, also between scenes |
-| Delete | Delete the button and keep the macro |
+| Delete | Delete the button and keep the macro or music |
 
 **Settings:** macro, who can press it, who it runs for, scene levels, only when in view, hidden, image, label,
-frame, opacity, size and angle.
+frame, opacity, size and angle. Music buttons have no "runs for" setting.
 
 <img src="screenshots/button-settings.png" alt="Settings for one button" width="400">
 

@@ -1,5 +1,5 @@
 import { AUDIENCES, ID, RUN_AS, getButton, updateButton } from "./data.js";
-import { loadMacro } from "./run.js";
+import { loadTarget } from "./run.js";
 import { confirmDelete } from "./layer.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -27,7 +27,7 @@ export class ButtonConfig extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _prepareContext(options) {
     const button = this.button;
-    const macro = await loadMacro(button?.macro);
+    const macro = await loadTarget(button ?? {});
     const choices = (key, values, current) => values.map(value => ({
       value, label: `SCENEBUTTONS.${key}.${value}`, selected: value === current
     }));
@@ -35,6 +35,7 @@ export class ButtonConfig extends HandlebarsApplicationMixin(ApplicationV2) {
     return {
       ...await super._prepareContext(options),
       button, macro,
+      soundName: macro?.documentName === "PlaylistSound" ? `${macro.parent.name}: ${macro.name}` : macro?.name,
       audiences: choices("Audience", AUDIENCES, button?.audience),
       runAs: choices("RunAs", RUN_AS, button?.runAs),
       users: game.users.filter(u => !u.isGM).map(u => ({ id: u.id, name: u.name, selected: button?.users.includes(u.id) })),
@@ -59,9 +60,10 @@ export class ButtonConfig extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #onOpenMacro() {
-    const macro = await loadMacro(this.element.querySelector("[name=macro]").value);
-    if (macro) macro.sheet.render({ force: true });
-    else ui.notifications.warn("SCENEBUTTONS.Warn.MissingMacro", { localize: true });
+    const sound = this.button?.sound;
+    const doc = await loadTarget(sound ? { sound } : { macro: this.element.querySelector("[name=macro]").value });
+    if (doc) doc.sheet.render({ force: true });
+    else ui.notifications.warn(`SCENEBUTTONS.Warn.${sound ? "MissingSound" : "MissingMacro"}`, { localize: true });
   }
 
   static async #onDelete() {

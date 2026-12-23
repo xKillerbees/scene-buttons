@@ -1,17 +1,28 @@
 import { ID, KEYS, QUERY, canPress, getButton } from "./data.js";
 
-const macros = new Map();
+const targets = new Map();
+const TYPES = { macro: ["Macro"], sound: ["Playlist", "PlaylistSound"] };
 
-/** Look up a macro, from the world or a compendium. Null if it no longer exists. */
-export async function loadMacro(uuid) {
+/** Look up a button's macro, playlist or sound. Null if it no longer exists. */
+export async function loadTarget({ macro, sound }) {
+  const uuid = sound || macro;
   if (!uuid) return null;
-  if (!macros.has(uuid)) {
-    const doc = await fromUuid(uuid).catch(() => null);
-    macros.set(uuid, doc?.documentName === "Macro" ? doc : null);
-  }
-  return macros.get(uuid);
+  if (!targets.has(uuid)) targets.set(uuid, await fromUuid(uuid).catch(() => null));
+  const doc = targets.get(uuid);
+  return TYPES[sound ? "sound" : "macro"].includes(doc?.documentName) ? doc : null;
 }
-export const forgetMacros = () => macros.clear();
+export const forgetTargets = () => targets.clear();
+
+/** Start a playlist or sound, or stop it if it is already playing. Foundry plays it for everyone. */
+function toggleSound(doc) {
+  if (doc.documentName === "Playlist") return doc.playing ? doc.stopAll() : doc.playAll();
+  return doc.playing ? doc.parent.stopSound(doc) : doc.parent.playSound(doc);
+}
+
+function canControl(user, doc) {
+  const playlist = doc.documentName === "Playlist" ? doc : doc.parent;
+  return playlist.canUserModify(user, "update");
+}
 
 const warn = (key, data) => ui.notifications.warn(game.i18n.format(`SCENEBUTTONS.Warn.${key}`, data));
 
@@ -30,18 +41,19 @@ async function runHere(scene, button, macro, user, press) {
 export async function press(scene, id, { origin = null, keys = [] } = {}) {
   const button = getButton(scene, id);
   if (!button) return;
-  const macro = await loadMacro(button.macro);
-  if (!macro) return void warn("MissingMacro");
+  const macro = await loadTarget(button);
+  if (!macro) return void warn(button.sound ? "MissingSound" : "MissingMacro");
   if (!canPress(game.user, button, macro)) return void warn("NotAllowed");
+  if (button.sound && canControl(game.user, macro)) return toggleSound(macro);
 
   const details = { origin, keys: [...keys] };
   const payload = { sceneId: scene.id, id, ...details };
-  if (button.runAs === "gm" && !game.user.isGM) {
+  if (button.sound || (button.runAs === "gm" && !game.user.isGM)) {
     const gm = game.users.activeGM;
     if (!gm) return void warn("NoGM");
     try {
       const reply = await gm.query(QUERY, payload);
-      if (!reply?.ok) warn("GMRefused");
+      if (!reply?.ok) warn(button.sound ? "SoundRefused" : "GMRefused");
     } catch (err) {
       console.error(`${ID} |`, err);
       warn("NoReply");
@@ -68,8 +80,14 @@ export async function onQuery(request, { user } = {}) {
   const scene = game.scenes.get(request?.sceneId);
   const button = getButton(scene, request?.id);
   if (!user || !button) return { ok: false };
+  if (button.sound) {
+    const doc = await loadTarget(button);
+    if (!game.user.isGM || !canPress(user, button, doc) || !canControl(game.user, doc)) return { ok: false };
+    await toggleSound(doc);
+    return { ok: true };
+  }
   if (button.runAs === "clicker" || (button.runAs === "gm" && !game.user.isGM)) return { ok: false };
-  const macro = await loadMacro(button.macro);
+  const macro = await loadTarget(button);
   if (!canPress(user, button, macro) || !macro.canExecute) return { ok: false };
 
   const { x, y } = request.origin ?? {};

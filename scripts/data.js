@@ -18,6 +18,8 @@ const pick = (v, options) => options.includes(v) ? v : options[0];
 export function clean(raw = {}) {
   return {
     macro: String(raw.macro ?? ""),
+    // UUID of a playlist or one of its sounds. A button with this set plays music instead of running a macro.
+    sound: String(raw.sound ?? ""),
     label: String(raw.label ?? "").trim(),
     showLabel: raw.showLabel !== false,
     img: String(raw.img ?? ""),
@@ -66,12 +68,13 @@ export const canEdit = scene => !!scene?.canUserModify(game.user, "update");
 export const onLevel = (button, levelId) => !levelId || !button.levels.length || button.levels.includes(levelId);
 
 /** May this user press this button? The GM's client checks this again before running anything for a player. */
-export function canPress(user, button, macro) {
-  if (!macro || button.hidden) return false;
+export function canPress(user, button, target) {
+  if (!target || button.hidden) return false;
   if (user.isGM) return true;
   if (button.audience === "gm") return false;
   if (button.audience === "users" && !button.users.includes(user.id)) return false;
-  return button.runAs !== "clicker" || macro.canUserExecute(user);
+  // Music is started by someone who controls the playlist, so the player needs no permission for it.
+  return !!button.sound || button.runAs !== "clicker" || target.canUserExecute(user);
 }
 
 /** Convert a canvas point to the button's own unrotated space, with the centre at 0,0. */

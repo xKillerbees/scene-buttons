@@ -1,7 +1,7 @@
 import {
   LAYER, MIN_SIZE, canEdit, contains, createButton, deleteButton, getButton, getButtons, onHandle, onLevel, toLocal, updateButton
 } from "./data.js";
-import { loadMacro } from "./run.js";
+import { loadTarget } from "./run.js";
 import { ButtonView } from "./view.js";
 import { ButtonConfig } from "./config.js";
 
@@ -70,7 +70,7 @@ export class SceneButtonsLayer extends foundry.canvas.layers.InteractionLayer {
     if (this.active && canEdit(canvas.scene)) {
       for (const button of getButtons(canvas.scene)) {
         if (!onLevel(button, canvas.level?.id)) continue;
-        const view = new ButtonView(button, await loadMacro(button.macro), { editing: true });
+        const view = new ButtonView(button, await loadTarget(button), { editing: true });
         await view.load();
         views.push(view);
         if (run !== this.#run) return views.forEach(v => v.destroy({ children: true }));
@@ -81,6 +81,11 @@ export class SceneButtonsLayer extends foundry.canvas.layers.InteractionLayer {
     this.views = new Map(views.map(v => [v.button.id, this.#content.addChild(v)]));
     this.#drag = null;
     this.select(this.views.has(this.selectedId) ? this.selectedId : null);
+  }
+
+  /** Show whether music buttons are playing. */
+  refreshSounds() {
+    for (const view of this.views.values()) if (view.button.sound) view.layout();
   }
 
   select(id) {
@@ -190,7 +195,7 @@ export class SceneButtonsLayer extends foundry.canvas.layers.InteractionLayer {
 export async function confirmDelete(scene, id) {
   const yes = await foundry.applications.api.DialogV2.confirm({
     window: { title: "SCENEBUTTONS.Delete" },
-    content: `<p>${game.i18n.localize("SCENEBUTTONS.DeleteConfirm")}</p>`,
+    content: `<p>${game.i18n.localize(`SCENEBUTTONS.${getButton(scene, id)?.sound ? "DeleteSoundConfirm" : "DeleteConfirm"}`)}</p>`,
     rejectClose: false
   });
   if (yes) await deleteButton(scene, id);

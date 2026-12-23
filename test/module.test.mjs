@@ -16,7 +16,7 @@ const fire = (name, ...args) => (hooks[name] ?? []).map(fn => fn(...args));
 globalThis.Hooks = { on: (n, f) => (hooks[n] ??= []).push(f), once: (n, f) => (hooks[n] ??= []).push(f) };
 
 class Graphics extends Container {}
-for (const m of ["clear", "lineStyle", "beginFill", "endFill", "drawRect", "drawRoundedRect", "drawCircle"]) {
+for (const m of ["clear", "lineStyle", "beginFill", "endFill", "drawRect", "drawRoundedRect", "drawCircle", "drawPolygon"]) {
   Graphics.prototype[m] = function () { return this; };
 }
 class Sprite extends Container { anchor = { set() {} }; }
@@ -34,6 +34,7 @@ class InteractionLayer extends Container {
 }
 let n = 0;
 const warnings = [];
+let dialogChoice = null;
 globalThis.foundry = {
   utils: {
     debounce: f => f, randomID: () => `id${++n}`, mergeObject: (a, b) => ({ ...a, ...b }),
@@ -41,11 +42,11 @@ globalThis.foundry = {
   },
   canvas: { layers: { InteractionLayer }, containers: { PreciseText: Text }, loadTexture: async () => ({}) },
   applications: {
-    api: { ApplicationV2: class {}, HandlebarsApplicationMixin: b => b, DialogV2: { confirm: async () => true } }
+    api: { ApplicationV2: class {}, HandlebarsApplicationMixin: b => b, DialogV2: { confirm: async () => true, wait: async () => dialogChoice } }
   }
 };
-globalThis.CONFIG = { Canvas: { layers: {} }, queries: {}, canvasTextStyle: { clone: () => ({}) } };
-globalThis.CONST = { GRID_SNAPPING_MODES: { CENTER: 1, VERTEX: 2, EDGE_MIDPOINT: 4 } };
+globalThis.CONFIG = { controlIcons: { sound: "s.svg" }, Canvas: { layers: {} }, queries: {}, canvasTextStyle: { clone: () => ({}) } };
+globalThis.CONST = { PLAYLIST_MODES: { DISABLED: -1 }, GRID_SNAPPING_MODES: { CENTER: 1, VERTEX: 2, EDGE_MIDPOINT: 4 } };
 globalThis.ui = { notifications: { warn: m => warnings.push(m), info() {} } };
 
 const mkUser = (id, isGM = false) => ({ id, name: id, isGM, active: true, get isSelf() { return game.user === this; } });
@@ -81,7 +82,16 @@ const mkMacro = (uuid, allowed) => ({
   execute({ event }) { runs.push({ macro: uuid, on: game.user.id, by: event.user.id, event }); }
 });
 const macros = { open: mkMacro("open", ["alice", "bob"]), secret: mkMacro("secret", []) };
-globalThis.fromUuid = async u => macros[u] ?? null;
+const playlist = {
+  documentName: "Playlist", name: "Tavern", playing: false, canUserModify: u => u.isGM,
+  set(doc, playing) { assert.ok(game.user.isGM, "only the GM may change playlists"); doc.playing = playing; fire("updatePlaylist", this, {}); },
+  async playAll() { this.set(this, true); }, async stopAll() { this.set(this, false); },
+  async playSound(s) { this.set(s, true); }, async stopSound(s) { this.set(s, false); }
+};
+const song = { documentName: "PlaylistSound", name: "Fiddle", playing: false, parent: playlist };
+const packed = { ...song, inCompendium: true };
+const sounds = { board: { ...playlist, mode: -1 }, list: playlist, song, packed };
+globalThis.fromUuid = async u => macros[u] ?? sounds[u] ?? null;
 
 const scene = {
   id: "s", flags: {}, grid: { size: 100 }, levels: new Map([["L1", { id: "L1" }], ["L2", { id: "L2" }]]),
@@ -105,6 +115,8 @@ globalThis.canvas = {
     : { x: Math.round(x / 50) * 50, y: Math.round(y / 50) * 50 } }
 };
 canvas.activeLayer = canvas.tokens;
+const ambient = [];
+canvas.sounds = { _onDropData: (event, data) => ambient.push(data) };
 
 await import("../scripts/main.js");
 const { clean, contains, getButton } = await import("../scripts/data.js");
@@ -124,7 +136,7 @@ const { api } = module;
 
 test("dropping a macro makes a grid-sized button on the viewed level", async () => {
   await reset();
-  assert.deepEqual(fire("dropCanvasData", canvas, { type: "Macro", uuid: "open", x: 130, y: 220 }, {}), [false]);
+  assert.equal(fire("dropCanvasData", canvas, { type: "Macro", uuid: "open", x: 130, y: 220 }, {})[0], false);
   await settle();
   const [b] = api.list();
   assert.deepEqual([b.x, b.y, b.width, b.height, b.levels], [150, 250, 100, 100, ["L1"]]);
@@ -265,6 +277,42 @@ test("arranging: move, resize, cancel, hide, copy and delete, without running ma
   assert.equal(runs.length, 0);
 });
 
+test("dropping a sound asks what to make; a playlist does not", async () => {
+  await reset();
+  const drop = async (type, uuid, choice) => {
+    dialogChoice = choice;
+    assert.deepEqual(fire("dropCanvasData", canvas, { type, uuid, x: 120, y: 120 }, {}).filter(r => r === false), [false]);
+    await settle();
+  };
+  await drop("PlaylistSound", "song", null);
+  assert.deepEqual([api.list().length, ambient.length], [0, 0]);
+  await drop("PlaylistSound", "song", "ambient");
+  assert.deepEqual([api.list().length, ambient.length, ambient[0].uuid], [0, 1, "song"]);
+  await drop("PlaylistSound", "song", "button");
+  await drop("Playlist", "list", null);
+  assert.deepEqual(api.list().map(b => b.sound), ["song", "list"]);
+  await drop("PlaylistSound", "packed", "button");
+  await drop("Playlist", "board", null);
+  assert.equal(api.list().length, 2);
+  await as(alice, () => assert.deepEqual(
+    fire("dropCanvasData", canvas, { type: "PlaylistSound", uuid: "song" }, {}).filter(r => r === false), []));
+});
+
+test("a music button starts, then stops, for the GM and for players", async () => {
+  await reset();
+  const id = await api.create({ sound: "song" }), all = await api.create({ sound: "list" });
+  await settle();
+  assert.equal(live().length, 2);
+  for (const user of [gm, alice]) for (const [button, doc] of [[id, song], [all, playlist]]) {
+    await as(user, () => api.press(button)); assert.equal(doc.playing, true);
+    await as(user, () => api.press(button)); assert.equal(doc.playing, false);
+  }
+  const gmOnly = await api.create({ sound: "song", audience: "gm" });
+  assert.deepEqual(await as(alice, () => gm.query("scene-buttons.run", { sceneId: "s", id: gmOnly })), { ok: false });
+  assert.deepEqual(await as(gm, () => bob.query("scene-buttons.run", { sceneId: "s", id })), { ok: false });
+  assert.deepEqual([song.playing, runs.length], [false, 0]);
+});
+
 test("data cleaning and rotated hit testing", () => {
   const b = clean({ width: -5, opacity: 9, rotation: -90, audience: "x", x: "abc", levels: null });
   assert.deepEqual([b.width, b.opacity, b.rotation, b.audience, b.x, b.levels], [10, 1, 270, "all", 0, []]);
@@ -285,5 +333,7 @@ test("every text key exists, and the settings template renders", () => {
     button: clean({ macro: "open" }), macro: { name: "Open" }, runAs: [{ value: "gm", label: "SCENEBUTTONS.RunAs.gm" }],
     audiences: [{ value: "all", label: "SCENEBUTTONS.Audience.all" }], users: [], levels: [{ id: "L1", name: "Ground" }]
   });
-  for (const key of Object.keys(clean())) if (!["x", "y"].includes(key)) assert.ok(html.includes(`name="${key}"`), key);
+  const music = Handlebars.compile(read("templates/config.hbs"))({ button: clean({ sound: "song" }), soundName: "Tavern: Fiddle" });
+  assert.ok(music.includes("Tavern: Fiddle") && !music.includes('name="macro"') && !music.includes('name="runAs"'));
+  for (const key of Object.keys(clean())) if (!["x", "y", "sound"].includes(key)) assert.ok(html.includes(`name="${key}"`), key);
 });

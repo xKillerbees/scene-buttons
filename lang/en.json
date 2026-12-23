@@ -12,7 +12,8 @@
     "Section": {
       "Macro": "Macro",
       "Access": "Who and where",
-      "Look": "Appearance"
+      "Look": "Appearance",
+      "Music": "Music"
     },
     "Field": {
       "macro": "Macro",
@@ -30,7 +31,8 @@
       "size": "Size",
       "width": "W",
       "height": "H",
-      "rotation": "Angle"
+      "rotation": "Angle",
+      "sound": "Plays"
     },
     "Hint": {
       "runAs": "With \"The person who pressed it\", players only see the button if they have permission to run the macro. \"The GM\" lets players trigger it without that permission, with the GM's powers.",
@@ -38,7 +40,9 @@
       "needsSight": "Show the button only when a token can see it.",
       "hidden": "Turn the button off for everyone, GM included. You can still see it while arranging buttons.",
       "img": "Leave empty to use the macro's own icon.",
-      "opacity": "At 0 the button is invisible until someone hovers over it."
+      "opacity": "At 0 the button is invisible until someone hovers over it.",
+      "sound": "Click to play for everyone, click again to stop. Volume, repeat and fade come from the playlist.",
+      "imgSound": "Leave empty to use the speaker icon."
     },
     "Audience": {
       "all": "Everyone",
@@ -55,7 +59,11 @@
       "NotAllowed": "You can't use that button.",
       "NoGM": "A GM needs to be connected to use that button.",
       "GMRefused": "The GM's client couldn't run that macro. It may still need approving.",
-      "NoReply": "The GM's client didn't answer."
+      "NoReply": "The GM's client didn't answer.",
+      "MissingSound": "That button's music no longer exists.",
+      "SoundRefused": "The GM's client couldn't play that music.",
+      "CompendiumSound": "Import that playlist into your world first, then drag it from the sidebar.",
+      "Soundboard": "A Soundboard Only playlist can't be played as a whole. Drag one of its sounds instead."
     },
     "Level": {
       "viewed": "Only the level being viewed",
@@ -68,7 +76,7 @@
       },
       "runAs": {
         "name": "New buttons: who they run for",
-        "hint": "\"The GM\" lets players trigger a macro without permission to run it, with the GM's powers."
+        "hint": "\"The GM\" lets players trigger a macro without permission to run it, with the GM's powers. Not used by music buttons."
       },
       "level": {
         "name": "New buttons: scene levels",
@@ -94,6 +102,15 @@
         "name": "New buttons: size",
         "hint": "In grid squares."
       }
+    },
+    "MissingSound": "Missing music",
+    "OpenSound": "Open music settings",
+    "DeleteSoundConfirm": "Delete this scene button? The music stays in your playlists.",
+    "Drop": {
+      "title": "Add Music to Scene",
+      "content": "How should this music work on the scene?",
+      "button": "Play button",
+      "ambient": "Ambient sound"
     }
   }
 }

@@ -1,4 +1,17 @@
 <div>
+  {{#if button.sound}}
+  <fieldset>
+    <legend>{{localize "SCENEBUTTONS.Section.Music"}}</legend>
+    <div class="form-group">
+      <label>{{localize "SCENEBUTTONS.Field.sound"}}</label>
+      <div class="form-fields">
+        <input type="text" value="{{#if soundName}}{{soundName}}{{else}}{{localize 'SCENEBUTTONS.MissingSound'}}{{/if}}" disabled>
+        <button type="button" class="icon fa-solid fa-pen-to-square" data-action="openMacro" data-tooltip="SCENEBUTTONS.OpenSound" aria-label="{{localize 'SCENEBUTTONS.OpenSound'}}"></button>
+      </div>
+      <p class="hint">{{localize "SCENEBUTTONS.Hint.sound"}}</p>
+    </div>
+  </fieldset>
+  {{else}}
   <fieldset>
     <legend>{{localize "SCENEBUTTONS.Section.Macro"}}</legend>
     <div class="form-group">
@@ -16,6 +29,7 @@
       <p class="hint">{{localize "SCENEBUTTONS.Hint.runAs"}}</p>
     </div>
   </fieldset>
+  {{/if}}
 
   <fieldset>
     <legend>{{localize "SCENEBUTTONS.Section.Access"}}</legend>
@@ -57,7 +71,7 @@
     <div class="form-group">
       <label>{{localize "SCENEBUTTONS.Field.img"}}</label>
       <div class="form-fields"><file-picker name="img" type="image" value="{{button.img}}"></file-picker></div>
-      <p class="hint">{{localize "SCENEBUTTONS.Hint.img"}}</p>
+      <p class="hint">{{#if button.sound}}{{localize "SCENEBUTTONS.Hint.imgSound"}}{{else}}{{localize "SCENEBUTTONS.Hint.img"}}{{/if}}</p>
     </div>
     <div class="form-group">
       <label>{{localize "SCENEBUTTONS.Field.label"}}</label>

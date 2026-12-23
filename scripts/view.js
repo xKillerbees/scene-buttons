@@ -1,16 +1,17 @@
 import { KEYS, canPress, getButtons, onLevel } from "./data.js";
-import { loadMacro, press } from "./run.js";
+import { loadTarget, press } from "./run.js";
 
 const HIGHLIGHT = 0xff9829;
+const PLAYING = 0x4ade80;
 const FALLBACK = "icons/svg/dice-target.svg";
 const scale = () => canvas.dimensions?.uiScale ?? 1;
 
 /** One drawn button, used both on the token layer and while arranging. */
 export class ButtonView extends PIXI.Container {
-  constructor(button, macro, { editing = false } = {}) {
+  constructor(button, target, { editing = false } = {}) {
     super();
     this.button = button;
-    this.macro = macro;
+    this.target = target;
     this.editing = editing;
     this.selected = false;
     this.hovered = false;
@@ -18,12 +19,13 @@ export class ButtonView extends PIXI.Container {
     this.bg = this.art.addChild(new PIXI.Graphics());
     this.icon = this.art.addChild(new PIXI.Sprite());
     this.icon.anchor.set(0.5);
+    this.badge = this.art.addChild(new PIXI.Graphics());
     this.border = this.addChild(new PIXI.Graphics());
     this.caption = null;
   }
 
   async load() {
-    const src = this.button.img || this.macro?.img || FALLBACK;
+    const src = this.button.img || (this.button.sound ? CONFIG.controlIcons.sound : this.target?.img) || FALLBACK;
     const texture = await foundry.canvas.loadTexture(src, { fallback: FALLBACK });
     if (this.destroyed) return this;
     if (texture) this.icon.texture = texture;
@@ -47,13 +49,14 @@ export class ButtonView extends PIXI.Container {
     const inset = b.frame ? 0.8 : 1;
     this.icon.width = w * inset;
     this.icon.height = h * inset;
+    this.#drawBadge(w, h);
     // While arranging, keep faint and hidden buttons findable.
     this.art.alpha = this.editing ? Math.max(b.opacity, 0.25) * (b.hidden ? 0.5 : 1) : b.opacity;
 
     this.border.clear();
     const lit = this.hovered || this.selected;
     if (lit || this.editing) {
-      const color = !this.macro ? 0xff3333 : lit ? HIGHLIGHT : b.hidden ? 0x888888 : 0xffffff;
+      const color = !this.target ? 0xff3333 : lit ? HIGHLIGHT : b.hidden ? 0x888888 : 0xffffff;
       this.border.lineStyle((lit ? 4 : 2) * scale(), color, 1).drawRect(-w / 2, -h / 2, w, h);
       if (this.selected) {
         this.border.beginFill(HIGHLIGHT, 1).drawCircle(w / 2, h / 2, 7 * scale()).endFill();
@@ -62,8 +65,24 @@ export class ButtonView extends PIXI.Container {
     this.#drawCaption(b, lit);
   }
 
+  /** Music buttons show a play triangle, or a stop square and a green outline while playing. */
+  #drawBadge(w, h) {
+    this.badge.clear();
+    if (!this.button.sound) return;
+    const r = Math.min(w, h) * 0.14;
+    const x = w / 2 - r * 1.3, y = -h / 2 + r * 1.3;
+    const playing = !!this.target?.playing;
+    if (playing) this.badge.lineStyle(4 * scale(), PLAYING, 1).drawRect(-w / 2, -h / 2, w, h);
+    this.badge.lineStyle(0).beginFill(0x000000, 0.8).drawCircle(x, y, r).endFill();
+    this.badge.beginFill(playing ? PLAYING : 0xffffff, 1);
+    if (playing) this.badge.drawRect(x - r * 0.4, y - r * 0.4, r * 0.8, r * 0.8);
+    else this.badge.drawPolygon([x - r * 0.35, y - r * 0.55, x + r * 0.6, y, x - r * 0.35, y + r * 0.55]);
+    this.badge.endFill();
+  }
+
   #drawCaption(b, lit) {
-    const text = b.label || this.macro?.name || (this.editing ? game.i18n.localize("SCENEBUTTONS.MissingMacro") : "");
+    const text = b.label || this.target?.name
+      || (this.editing ? game.i18n.localize(`SCENEBUTTONS.${b.sound ? "MissingSound" : "MissingMacro"}`) : "");
     const show = lit && !!text && (this.editing || b.showLabel);
     if (show && !this.caption) {
       const style = CONFIG.canvasTextStyle.clone();
@@ -102,10 +121,10 @@ class LiveButtons {
     container.eventMode = "passive";
     this.refresh();
     for (const button of getButtons(scene)) {
-      const macro = await loadMacro(button.macro);
+      const target = await loadTarget(button);
       if (run !== this.#run) return;
-      if (!canPress(game.user, button, macro)) continue;
-      const view = container.addChild(new ButtonView(button, macro));
+      if (!canPress(game.user, button, target)) continue;
+      const view = container.addChild(new ButtonView(button, target));
       view.eventMode = "static";
       view.cursor = "pointer";
       view.visible = false;
@@ -135,6 +154,12 @@ class LiveButtons {
       view.visible = onLevel(b, canvas.level?.id)
         && (!b.needsSight || canvas.visibility.testVisibility({ x: b.x, y: b.y }, { tolerance: Math.min(b.width, b.height) / 2 }));
     }
+  }
+
+  /** Show whether music buttons are playing. */
+  refreshSounds() {
+    if (!this.container || this.container.destroyed) return;
+    for (const view of this.container.children) if (view.button.sound) view.layout();
   }
 
   clear() {
